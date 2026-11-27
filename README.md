@@ -1,26 +1,24 @@
-# LojaApiDesafio
+# Loja API Desafio
 
-API desenvolvida em .NET / C# com Entity Framework Core e SQL Server para gerenciamento de pedidos, itens e confirmação de pagamento.
+API REST desenvolvida em **.NET 6** organizada em camadas (`API`, `Application`, `Domain`, `Dto`, `Repository`, `Service` e `Data`), conteinerizada com **Docker**.
 
-## Como rodar o projeto
+## Estrutura da Solution
 
-1. Verifique a string de conexão (`DefaultConnection`) no arquivo `appsettings.json` apontando para a sua instância do SQL Server.
-2. Abra o terminal na pasta do projeto e execute:
+- `LojaApiDesafio/` — Camada de apresentação (Controllers, configuração da API e `Program.cs`)
+- `LojaApiDesafio.Dominain/` — Entidades e regras de domínio
+- `LojaApiDesafio.Dto/` — Objetos de transferência de dados (DTOs e requests)
+- `LojaApiDesafio.Service/` — Regras de serviço e interfaces
+- `LojaApiDesafio.Repository/` — Acesso a dados e repositórios
+- `LojaApiDesafio.Data/` — Contexto e persistência com banco de dados
 
-```bash
-dotnet run
-```
+## Pré-requisitos
 
-3. Acesse o Swagger no navegador (por exemplo, `https://localhost:7101/swagger/index.html`).
+- [.NET 6 SDK](https://dotnet.microsoft.com/download/dotnet/6.0) (para execução local fora do Docker)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (para build e execução em contêiner)
 
-## Fluxo de uso e testes
+## Como rodar com Docker
 
-- **Criar pedido (`POST`):** envie os dados do cliente e dos itens no corpo da requisição para gerar o pedido inicial.
-- **Consultar pedido:** busque o pedido pelo `id` para conferir os dados salvos e os itens associados.
-- **Confirmar pagamento:** chame o endpoint de confirmação de pagamento informando o `id` do pedido (ex.: `5`) e o `gatewayTransacaoId` no corpo da requisição:
+Na pasta raiz da solução (`C:\LojaApiDesafio`), construa a imagem a partir do `Dockerfile`:
 
-```json
-{
-  "gatewayTransacaoId": "GW-005"
-}
-```
+```powershell
+docker build -t loja-api-desafio .
