@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/API/">
+    <Project Path="LojaApiDesafio/LojaApiDesafio.csproj" Id="ab48f4cf-2652-4c8d-9ae8-7466c730e8bf" />
+  </Folder>
+  <Folder Name="/Data/">
+    <Project Path="LojaApiDesafio.Data/LojaApiDesafio.Data.csproj" Id="6155175c-b3d4-4b9c-86cc-e5cd965ff56d" />
+  </Folder>
+  <Folder Name="/Dominio/">
+    <Project Path="LojaApiDesafio.Dominain/LojaApiDesafio.Dominain.csproj" Id="cd3f18da-a9a4-4fd5-9989-982de03a04d8" />
+  </Folder>
+  <Folder Name="/Dto/">
+    <Project Path="LojaApiDesafio.Dto/LojaApiDesafio.Dto.csproj" Id="dbff22e5-c5ab-493c-a178-7ef6d49c500a" />
+  </Folder>
+  <Folder Name="/Repository/">
+    <Project Path="LojaApiDesafio.Repository/LojaApiDesafio.Repository.csproj" Id="47c2537d-b3aa-4f29-8383-319ed73c5978" />
+  </Folder>
+  <Folder Name="/Service/">
+    <Project Path="LojaApiDesafio.Service/LojaApiDesafio.Service.csproj" Id="62883f8d-2393-4462-8d47-070b4cedf6ea" />
+  </Folder>
+</Solution>
