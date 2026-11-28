@@ -9,6 +9,24 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+var corsPolicyName = "LojaApiCorsPolicy";
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: corsPolicyName, policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:3000",
+                "http://localhost:4200"
+            ) // Ajuste para a URL exata do seu front-end (sem barra no final)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+        // Se precisar enviar cookies/credenciais, use .AllowCredentials() no lugar de permitir qualquer origem (*)
+    });
+});
+
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -35,6 +53,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseCors(corsPolicyName);
 
 app.UseHttpsRedirection();
 
