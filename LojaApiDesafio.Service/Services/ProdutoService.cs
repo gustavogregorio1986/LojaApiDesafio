@@ -1,6 +1,7 @@
 ﻿using LojaApiDesafio.Dominain.Domain;
 using LojaApiDesafio.Dominain.Repository.Interface;
 using LojaApiDesafio.Service.Interface;
+using Microsoft.EntityFrameworkCore;
 
 namespace LojaApiDesafio.Service // ajuste para o namespace da sua camada Service
 {
@@ -44,10 +45,20 @@ namespace LojaApiDesafio.Service // ajuste para o namespace da sua camada Servic
 
         public async Task RemoverAsync(int id)
         {
-            var existente = await _produtoRepository.ObterPorIdAsync(id)
-                ?? throw new KeyNotFoundException($"Produto {id} não encontrado.");
+            var produto = await _produtoRepository.ObterPorIdAsync(id);
+            if (produto is null)
+                throw new KeyNotFoundException($"Produto {id} não encontrado.");
 
-            await _produtoRepository.RemoverAsync(existente);
+            try
+            {
+                await _produtoRepository.RemoverAsync(produto);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new InvalidOperationException(
+                    "Não é possível excluir este produto porque ele já está vinculado a pedidos registrados.",
+                    ex);
+            }
         }
     }
 }

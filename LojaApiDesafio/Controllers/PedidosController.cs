@@ -9,17 +9,33 @@ namespace LojaApiDesafio.API.Controllers
     public class PedidosController : ControllerBase
     {
         private readonly IPedidoService _pedidoService;
+        private readonly ILogger<PedidosController> _logger;
 
-        public PedidosController(IPedidoService pedidoService)
+        public PedidosController(
+            IPedidoService pedidoService,
+            ILogger<PedidosController> logger)
         {
             _pedidoService = pedidoService;
+            _logger = logger;
         }
 
         [HttpGet]
         public async Task<IActionResult> ObterTodos(CancellationToken ct = default)
         {
-            var pedidos = await _pedidoService.ObterTodosAsync(ct);
-            return Ok(pedidos);
+            try
+            {
+                var pedidos = await _pedidoService.ObterTodosAsync(ct);
+                return Ok(pedidos);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao obter a lista de pedidos.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    mensagem = "Erro interno ao carregar os pedidos.",
+                    detalhe = ex.Message
+                });
+            }
         }
 
         [HttpGet("{id:int}")]
@@ -28,12 +44,24 @@ namespace LojaApiDesafio.API.Controllers
             if (id <= 0)
                 return BadRequest(new { mensagem = "O ID do pedido deve ser maior que zero." });
 
-            var pedido = await _pedidoService.ObterPorIdAsync(id, ct);
+            try
+            {
+                var pedido = await _pedidoService.ObterPorIdAsync(id, ct);
 
-            if (pedido is null)
-                return NotFound(new { mensagem = $"Pedido com ID {id} não encontrado." });
+                if (pedido is null)
+                    return NotFound(new { mensagem = $"Pedido com ID {id} não encontrado." });
 
-            return Ok(pedido);
+                return Ok(pedido);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao obter pedido {PedidoId}.", id);
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    mensagem = "Erro interno ao buscar o pedido.",
+                    detalhe = ex.Message
+                });
+            }
         }
 
         [HttpPost]
@@ -55,20 +83,55 @@ namespace LojaApiDesafio.API.Controllers
             {
                 return BadRequest(new { mensagem = ex.Message });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao criar pedido.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    mensagem = "Erro interno ao criar o pedido.",
+                    detalhe = ex.Message
+                });
+            }
         }
 
-        // No PedidosController.cs
         [HttpPatch("{id:int}/pagamento")]
         public async Task<IActionResult> ConfirmarPagamento(
             [FromRoute] int id,
             [FromBody] ConfirmarPagamentoRequest request,
-            CancellationToken ct)
+            CancellationToken ct = default)
         {
+            if (id <= 0)
+                return BadRequest(new { mensagem = "O ID do pedido deve ser maior que zero." });
+
             if (request is null || string.IsNullOrWhiteSpace(request.GatewayTransacaoId))
                 return BadRequest(new { mensagem = "Informe o GatewayTransacaoId." });
 
-            await _pedidoService.ConfirmarPagamentoAsync(id, request.GatewayTransacaoId, ct);
-            return NoContent();
+            try
+            {
+                await _pedidoService.ConfirmarPagamentoAsync(id, request.GatewayTransacaoId, ct);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { mensagem = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensagem = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { mensagem = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Erro ao confirmar pagamento do pedido {PedidoId}.", id);
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    mensagem = "Erro interno ao confirmar pagamento.",
+                    detalhe = ex.Message
+                });
+            }
         }
     }
 }
